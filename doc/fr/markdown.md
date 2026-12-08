@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8dfaacdb41dede5abbdc5016b4e94120adf209dee84d6462c8926c0430c573c6 -->
+<!-- phil-dev source-sha256=7478b957d6cd8eedf817c547852390814b0aeb6f5fc00d873af9a77773b6444a -->
 # Markdown
 
 `Reader\Markdown\MarkdownReader` lit du Markdown et en fait un document UJO. Il ne lance jamais d'exception à cause de ce
@@ -18,7 +18,9 @@ troisième donne un `MarkdownDialect`, la syntaxe qu'un dialecte ajoute ou lit a
 1 Mio par défaut) est refusée par `InputTooLarge` avant d'être lue : voir
 [Le plafond d'une source](analyser.md#le-plafond-dune-source). Une source qui compte plus de lignes que son budget
 (`maxLines`, 100 000 par défaut) est refusée par `InputTooComplex` avant que ses lignes soient construites : voir
-[Le budget de lignes de Markdown](analyser.md#le-budget-de-lignes-de-markdown).
+[Le budget de lignes de Markdown](analyser.md#le-budget-de-lignes-de-markdown). Une source dont les tableaux comptent
+plus de cellules que leur budget (`maxTableCells`, 16 384 par défaut) est aussi refusée par `InputTooComplex` : voir
+[Le budget de cellules de tableau](analyser.md#le-budget-de-cellules-de-tableau).
 
 ## Blocs
 
@@ -31,7 +33,7 @@ troisième donne un `MarkdownDialect`, la syntaxe qu'un dialecte ajoute ou lit a
 | `> quote` | `quote`, ses blocs repliés dans son texte |
 | Clôture ```` ``` ```` ou `~~~`, indentation de quatre espaces | `code`, le premier mot de la clôture comme `language` |
 | `***`, `---`, `___` | `delimiter` |
-| Un tableau de GitHub | `table`, `withHeadings` ; l'alignement des colonnes n'est pas gardé |
+| Un tableau de GitHub | `table`, `withHeadings` ; une ligne a autant de cellules que l'en-tête, soixante-quatre au plus, le texte des autres joint à la dernière ; l'alignement des colonnes n'est pas gardé |
 | `Term` puis `: Definition` | `definitionList` ; des listes consécutives n'en font qu'une |
 | `[^label]: text` | un `footnote` à la fin du document, numéroté selon la première référence |
 | `[label]: address "title"` | une référence pour les liens et les images, son titre servant de légende à une image ; aucun bloc |

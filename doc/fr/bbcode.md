@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e46284b09af8e473f6453408adff9914dadabe5b5c799400f8d5ddba25da818f -->
+<!-- phil-dev source-sha256=e9497dfd25518d9c0d14e0098e258e49b0014ad3351d115d7993973f8240db7f -->
 # BBCode
 
 `Reader\BBCode\BBCodeReader` lit du BBCode et en fait un document UJO, dont `phil/ujo` produit le rendu HTML. Il lit
@@ -58,7 +58,7 @@ passer : `basic` et `forum` gardent leur texte.
 | `[list]`, `[*]` | `list`, non ordonnée ; les blocs d'un élément se replient dans son contenu, une liste qu'il contient devient ses éléments imbriqués |
 | `[list=1]`, `[list=3]`, `[list=a]`, `[list=A]`, `[list=i]`, `[list=I]` | `list`, ordonnée, à partir du nombre donné, ou comptée en lettres ou en chiffres romains |
 | `[list=check]`, `[*=x]` | `list`, style `checklist`, les éléments `[*=x]` cochés |
-| `[table]`, `[tr]`, `[td]`, `[th]` | `table`, ses lignes allongées jusqu'à la plus longue, 64 cellules au plus ; une première ligne faite seulement de `[th]` donne ses en-têtes, un `[th]` ailleurs une cellule d'en-tête ; `[td colspan=2 rowspan=2 align=center]` gardé dans la forme riche |
+| `[table]`, `[tr]`, `[td]`, `[th]` | `table`, ses lignes allongées jusqu'à la plus longue, 64 cellules au plus, aucune fusion au-delà de la soixante-quatrième colonne ; une première ligne faite seulement de `[th]` donne ses en-têtes, un `[th]` ailleurs une cellule d'en-tête ; `[td colspan=2 rowspan=2 align=center]` gardé dans la forme riche |
 | `[dl]`, `[dt]`, `[dd]` | `definitionList` |
 | `[img]https://…[/img]`, `[img=text]`, `[img alt="…"]` | `image`, le texte comme texte de remplacement, sans légende : le BBCode n'en a pas ; un paragraphe est coupé autour ; une adresse qui n'est pas celle d'une image garde la balise telle qu'écrite ; dans un lien, son texte |
 | `[center]`, `[left]`, `[right]`, `[justify]`, `[align=center]` | l'ajustement `alignment` sur chaque bloc à l'intérieur |
@@ -120,6 +120,10 @@ longue que son plafond, `maxBytes`, est refusée avant d'être lue : voir
 - Un titre, une citation, un élément de liste, une cellule, un terme, une définition et une note de bas de page
   replient les blocs qu'ils contiennent dans leur contenu en ligne ; un bloc sans contenu en ligne (un encadré, des
   colonnes) y est laissé de côté, ses paragraphes gardés.
+- Les lignes `[tr]` d'une source, les cellules `[td]` et `[th]` que ses lignes gardent et celles qu'elles replient dans
+  leur soixante-quatrième sont bornées chacune par le budget de cellules de tableau, `maxTableCells`, à mesure que les
+  balises sont lues : une de plus refuse la source par `InputTooComplex` avant qu'un tableau soit fait. Voir
+  [Le budget de cellules de tableau](analyser.md#le-budget-de-cellules-de-tableau).
 - Les balises imbriquées sur plus de 32 niveaux restent telles qu'écrites. Les encadrés et les autres conteneurs de
   blocs s'imbriquent aussi profondément que le permet UJO ; un conteneur plus profond est laissé de côté, ses blocs
   gardés.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0697590cdae42b2fcf1b06def08a3bf7e7ea3a1a75848245c3eff6e566d6975 -->
+<!-- phil-dev source-sha256=1efd42074c38c24d76ea167ecde3137400566631f69b70bbd98a6e66a382db34 -->
 # L'analyseur
 
 Les lecteurs sont écrits sur un seul analyseur, à la manière d'un analyseur lexical écrit à la main : un curseur qui
@@ -82,6 +82,15 @@ seule passe. Le lecteur HTML compte une seule fois les enfants d'un élément, l
 d'eux est écrit dans une perte, pour que les pertes de nombreux frères prennent aussi un temps qui croît avec leur
 nombre.
 
+Une ligne de tableau garde soixante-quatre cellules dans chaque format, le texte des autres joint à la dernière, et
+aucune fusion ne dépasse la soixante-quatrième colonne : une cellule qui commence à cette colonne ou après s'étend sur
+une colonne, et une cellule repoussée au-delà par les cellules du dessus qui s'étendent sur plusieurs lignes s'étend
+sur une ligne. Un tableau a alors au plus 128 colonnes, pour que les cellules vides ajoutées pour égaliser ses lignes
+croissent avec leur nombre. Auparavant, un en-tête Markdown de mille cellules au-dessus de mille lignes d'une cellule
+donnait un million de cellules, 9 Mo de HTML pour 6 Ko de source. Les cellules d'une ligne Markdown sont découpées en
+une seule passe, barres verticales échappées comprises. Les cellules de tous les tableaux d'une source sont tenues à un
+budget : voir [Le budget de cellules de tableau](#le-budget-de-cellules-de-tableau).
+
 ## Le plafond d'une source
 
 Chaque lecteur, et `Adapter\DefaultCompiler`, refuse une source plus longue que son plafond avant de la lire : il lance
@@ -115,6 +124,32 @@ pour qu'elle y tienne. Le budget est l'argument `maxLines` de son constructeur, 
 
 ```php
 $reader = new MarkdownReader(maxBytes: 4 * 1_048_576, maxLines: 400_000); // 4 MiB, 400,000 lines
+```
+
+## Le budget de cellules de tableau
+
+Une cellule prend un à deux kilooctets de mémoire une fois lue, quel que soit l'octet ou les deux qui l'ont écrite :
+une barre verticale en Markdown ou en DokuWiki, `||` en MediaWiki. Un mégaoctet plein de cellules, ou de lignes d'un
+octet sous un en-tête de soixante-quatre cellules, chacune portée à soixante-quatre cellules, prenait des centaines de
+mégaoctets, et 125 Ko de Markdown prenaient 2 Go. Les lecteurs de Markdown, de BBCode, de MediaWiki, de DokuWiki, de
+Creole et de HTML comptent les cellules des tableaux d'une source à mesure qu'ils les font (les cellules écrites,
+soixante-quatre au plus par ligne, et les cellules vides ajoutées pour égaliser les lignes, comme cmark-gfm compte
+celles qu'il ajoute) et refusent la source entière par `Exception\InputTooComplex`, dont `$budget` est `cells` et
+`$limit` le budget, dès que tous ses tableaux ensemble en comptent plus. Le budget est l'argument `maxTableCells` de
+chaque constructeur, et de `DefaultCompiler`, qui le donne aux lecteurs qu'il construit :
+`MarkupReader::DEFAULT_MAX_TABLE_CELLS` (16 384) par défaut, un tableau de seize colonnes sur mille lignes, moins de
+40 Mo de mémoire.
+
+Le lecteur de BBCode borne aussi ses balises, avant de faire un tableau : une balise prend quelque 400 octets une fois
+lue, et un demi-mégaoctet de `[tr][td]x` prenait 80 Mo avant que ses cellules soient comptées. Les lignes `[tr]`
+ouvertes, les cellules qu'une ligne garde (ses soixante-quatre premières) et celles qu'elle replie dans sa dernière
+sont comptées chacune contre le budget à mesure que les balises sont lues, et une de plus refuse la source de la même
+façon ; plus de lignes que le budget ajouteraient plus de cellules que lui pour les égaliser, sauf si toutes les lignes
+sont vides.
+
+```php
+$reader = new BBCodeReader(maxTableCells: 65_536);   // larger tables, up to 140 MB
+$compiler = new DefaultCompiler(maxTableCells: 4_096); // comments: small tables only
 ```
 Une source UJO est refusée par le plafond de `UjoReader` avant que le décodeur de
 `phil/ujo` la voie.

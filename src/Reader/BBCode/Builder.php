@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\Markup\Reader\BBCode;
 
+use Phil\EmailAddress\EmailAddress;
+use Phil\EmailAddress\Exception\InvalidEmailAddress;
 use Phil\Markup\Adapter\Autolink;
 use Phil\Markup\Lexer\Cursor;
 use Phil\Markup\Reader\Markdown\Attributes;
@@ -36,9 +38,6 @@ final readonly class Builder
     private const array COUNTERS = ['a' => 'lower-alpha', 'A' => 'upper-alpha', 'i' => 'lower-roman', 'I' => 'upper-roman'];
 
     private const array ALIGNMENTS = ['left', 'center', 'right', 'justify'];
-
-    /** The cells a row keeps; the content of those after the last is joined to it. */
-    private const int MAX_CELLS = 64;
 
     private Pages $pages;
 
@@ -307,10 +306,12 @@ final readonly class Builder
             foreach ($this->groups($row, 'td', 'th') as $cell) {
                 $header = 'th' === $cell->name && '' !== $cell->written;
                 $heading = $heading && $header;
-                $content = ['text' => $this->flat($cell), 'header' => $header, ...Tables::layout($cell->attribute('colspan'), $cell->attribute('rowspan'), $cell->attribute('align'))];
-                $cells = \count($cells) < self::MAX_CELLS ? [...$cells, $content] : [...\array_slice($cells, 0, -1), [...$cells[self::MAX_CELLS - 1], 'text' => Inline::join([$cells[self::MAX_CELLS - 1]['text'], $content['text']], ' ')]];
+                $cells[] = ['text' => $this->flat($cell), 'header' => $header, ...Tables::layout($cell->attribute('colspan'), $cell->attribute('rowspan'), $cell->attribute('align'))];
             }
 
+            // Folded once per row: joining each cell past the last to it as it came made a wide row quadratic.
+            $cells = Tables::folded($cells);
+            $this->context->cells(\count($cells));
             $rows[] = $cells;
             $headings[] = $heading && [] !== $cells;
         }
@@ -319,7 +320,7 @@ final readonly class Builder
             return [];
         }
 
-        return [$this->context->block('table', Tables::data($rows, $headings[0]))];
+        return [$this->context->block('table', Tables::data($this->context, $rows, $headings[0]))];
     }
 
     /**
@@ -421,7 +422,7 @@ final readonly class Builder
         $inner = $this->content($node, true);
         $address = $node->option ?? trim($node->text());
 
-        return false === filter_var($address, \FILTER_VALIDATE_EMAIL) || $inLink ? $inner : '<a href="mailto:'.self::escape($address).'">'.$inner.'</a>';
+        return !$this->isEmailAddress($address) || $inLink ? $inner : '<a href="mailto:'.self::escape($address).'">'.$inner.'</a>';
     }
 
     /**
@@ -490,5 +491,19 @@ final readonly class Builder
         $icon = str_contains($icon, ':') || false === $underscore ? $icon : substr_replace($icon, ':', $underscore, 1);
 
         return null === AttributeValue::Reference->clean($icon) ? self::escape($node->written) : '<i data-icon="'.$icon.'"></i>';
+    }
+
+    /**
+     * An address `phil/email-address` reads, a domain in any script; the address is already trimmed.
+     */
+    private function isEmailAddress(string $value): bool
+    {
+        try {
+            EmailAddress::parse($value);
+        } catch (InvalidEmailAddress) {
+            return false;
+        }
+
+        return true;
     }
 }

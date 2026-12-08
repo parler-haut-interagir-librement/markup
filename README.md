@@ -57,6 +57,7 @@ two: source, reader, UJO, renderer, HTML, purifier.
 | `Adapter\AmmoniaPurifier`, `Adapter\Purifiers`: the same policies on the `ammonia` extension, where it is loaded | Implemented and tested |
 | A ceiling on every source, `maxBytes`, refused by `InputTooLarge` before it is read | Implemented and tested |
 | A budget of lines on every Markdown source, `maxLines`, refused by `InputTooComplex` before its lines are built | Implemented and tested |
+| A budget of table cells on every source, `maxTableCells`, the empty cells added included, refused by `InputTooComplex` | Implemented and tested |
 | A ceiling on every HTML purified, `maxBytes`, refused by `InputTooLarge` before it is purified | Implemented and tested |
 | Mentions, embeds, external links, smart punctuation, in every format | Not started |
 
@@ -104,11 +105,11 @@ In a Symfony application, `phil/markup-bundle` registers the services and the Tw
 
 ## Requirements
 
-PHP 8.5 or later with `ext-ctype`, `ext-dom`, `ext-filter`, `ext-libxml` and `ext-mbstring`, `phil/ujo`, `symfony/html-sanitizer` 8.2 and
-`symfony/yaml` 8.2. Doctrine ORM 3.7 and DBAL 4.5 are optional: only an application that stores a `MarkedUpText` as
-an embeddable needs them, and it requires them itself; the readers, the compiler, the purifier and `Markup::text()`
-work without. The `ammonia` extension, for PHP 8.2 to 8.5, is optional as well: `Purifiers::defaultPolicies()` purifies
-with it where it is loaded, `SanitizerPurifier` everywhere else.
+PHP 8.5 or later with `ext-ctype`, `ext-dom`, `ext-filter`, `ext-libxml` and `ext-mbstring`, `phil/email-address`,
+`phil/ujo`, `symfony/html-sanitizer` 8.2 and `symfony/yaml` 8.2. Doctrine ORM 3.7 and DBAL 4.5 are optional: only an
+application that stores a `MarkedUpText` as an embeddable needs them, and it requires them itself; the readers, the
+compiler, the purifier and `Markup::text()` work without. The `ammonia` extension, for PHP 8.2 to 8.5, is optional as
+well: `Purifiers::defaultPolicies()` purifies with it where it is loaded, `SanitizerPurifier` everywhere else.
 
 ## Contributing
 

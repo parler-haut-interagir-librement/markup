@@ -1,8 +1,69 @@
 # Changelog
 
+[Français](CHANGELOG.fr.md)
+
 All notable changes to `phil/markup` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.3.2-alpha - 2026-12-08
+
+A row of a Markdown or HTML table keeps sixty-four cells, as in BBCode and the wikis, and no span of a table reaches
+past the sixty-fourth column; a source whose tables hold more than 16,384 cells, read before, is refused by default. A
+patch version and not a minor one: only a table of more than sixty-four columns reads differently, and only a source
+of tables larger than a thousand rows of sixteen columns is refused.
+
+### Added
+
+- `EscapedHtmlTest`: raw HTML brought past the filter by an escaped `<` or by a code span, the shape of the bypasses
+  fixed in league/commonmark 2.10.8 and 2.10.9, through the compiler then the purifier, at each level and in each
+  format; none passes.
+- `TableCeilingTest`, and linearity tests on tables full of pipes, escaped or not (the quadratic case comrak 1.0 to 1.2
+  fixed, GHSA-7f8r-4rh5-vr5h), on a wide header over short rows and on rows of cells spanning rows.
+- The seeds `table-pipes.md` and `escaped-html.md` of the fuzz target `markup-markdown`.
+- `maxTableCells` on `MarkdownReader`, `BBCodeReader`, `MediaWikiReader`, `DokuWikiReader`, `CreoleReader`,
+  `HtmlReader` and `DefaultCompiler`, which gives it to the readers it builds: the most cells the tables of a source
+  hold together, the empty cells added to even out their rows included; `MarkupReader::DEFAULT_MAX_TABLE_CELLS`,
+  16,384. A source with more is refused by `InputTooComplex`, whose `$budget` is `cells`.
+- `InputTooComplex::cells()`, and the section [The budget of table cells](doc/analyser.md#the-budget-of-table-cells).
+- `TableCellBudgetTest`; the fuzz targets of the readers with tables read under a budget of 256 cells and check that
+  the tables of a source read never hold more (`tests/Fuzz/table-cells.php`), from the new seeds `table-cells`.
+
+### Changed
+
+- The development requirements ask for the latest minor of each dependency (`doctrine/orm` 3.8, `doctrine/dbal` 4.6).
+- A row of a Markdown table keeps as many cells as its header, sixty-four at most, the text of the others joined to the
+  last; so does a row of a table read by `HtmlReader`.
+- A cell of a table spans no column past the sixty-fourth: one that starts at or past it spans one column, and one
+  pushed past it by the cells above that span rows spans one row.
+- `WikiLinearityTest` gives back the memory of each shape before the next: the tests of the package, run in one PHPUnit
+  process, take 62 MB at most instead of 126 MB, under the 128 MB limit of PHP. Its readers have no budget of table
+  cells, so that the time of a reading of 100 KB of cells is still measured.
+
+### Security
+
+- The empty cells added to even out the rows of a table grew with the product of its width by its number of rows: a
+  Markdown header of a thousand cells over a thousand rows of one gave a million cells, 9 MB of HTML and 6 seconds from
+  6 KB of source, and 12 KB exhausted 2 GB of memory. Cells spanning a hundred columns did the same in BBCode and the
+  wikis, and rows of cells spanning rows, each pushing the next to the right, in BBCode, the wikis and HTML. A table is
+  now 128 columns wide at most, and the time and memory grow with the source.
+- A cell of a table took one to two kilobytes of memory once read, whatever the byte or two that wrote it, so that the
+  memory of a reading still grew to hundreds of times the source: a megabyte of DokuWiki cells took about a gigabyte,
+  and 125 KB of Markdown rows of one byte under a header of sixty-four cells, each made sixty-four cells long, 2 GB. The cells of the
+  tables of a source, written or added, are now counted as they are made, against a budget of 16,384 by default, as
+  cmark-gfm bounds the cells it adds (`MAX_AUTOCOMPLETED_CELLS`): a reading takes under 40 MB of cells in any format.
+- BBCode kept every `[tr]`, `[td]` and `[th]` it lexed, some 400 bytes each, before the builder counted the cells:
+  half a megabyte of `[tr][td]x` took 80 MB before it was refused, and as much of rows left empty, never refused,
+  100 MB. The rows opened, the cells a row keeps and the cells it folds into its last are now each bounded by
+  `maxTableCells` as the tags are lexed: the same source is refused in about 15 MB. A row of cells past the sixty-fourth
+  joined each to the last as it came, in time growing with the square of their number (4,000 cells, half a second);
+  they are now joined once. `BBCode::close()`, quadratic on a source of tags left open, is gone: the parser of the
+  reader keeps the positions of the open tags of each name, and `BBCodeBench` reads a wide row too.
+- An address between angle brackets in Markdown and DokuWiki, a DokuWiki link `[[…]]` and a BBCode `[email]` become a
+  `mailto:` link when `phil/email-address` reads them, instead of PHP's `FILTER_VALIDATE_EMAIL`, as in the other PHIL
+  packages: an address whose domain is in another script, `andre@exemple.québec`, becomes a link; a quoted part before
+  the @ or an IP address for a domain no longer does, nor, in DokuWiki, an address with a space inside its angle
+  brackets. Requires `phil/email-address` 0.1.
 
 ## 0.3.1-alpha - 2026-11-20
 
@@ -124,7 +185,7 @@ note instead of text.
 
 ### Changed
 
-- The level `all` follows the safe elements of Symfony 8.2.0-BETA2's HtmlSanitizer: `link`, `meta`, `plaintext`,
+- The level `all` follows the safe elements of Symfony 8.2's HtmlSanitizer: `link`, `meta`, `plaintext`,
   `html`, `body` and the attribute `referrerpolicy` are no longer kept.
 - `phil/ujo` 0.1.1 or later is required, so that `<strong>` and `<em>` are kept from the reader to the HTML rendered.
 

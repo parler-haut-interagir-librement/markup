@@ -917,8 +917,8 @@ final class Walker
     }
 
     /**
-     * A table, its rows those of its sections, its cells `<th>` and `<td>`, its rows made as long as the longest; a
-     * first row of `<th>` only is its headings.
+     * A table, its rows those of its sections, its cells `<th>` and `<td>`, sixty-four at most in a row, the text of the
+     * others joined to the last, its rows made as long as the longest; a first row of `<th>` only is its headings.
      *
      * @return list<Block>
      */
@@ -933,7 +933,8 @@ final class Walker
 
         foreach ($this->rows($element) as $row) {
             $cells = iterator_to_array($row->children);
-            $rows[] = array_map($this->cell(...), $cells);
+            $this->context->cells(min(\count($cells), Tables::MAX_CELLS));
+            $rows[] = Tables::folded(array_map($this->cell(...), $cells));
             $headings[] = [] !== $cells && array_all($cells, static fn (Element $cell): bool => 'th' === $cell->localName);
         }
 
@@ -944,7 +945,7 @@ final class Walker
         $caption = array_find(iterator_to_array($element->children), static fn (Element $child): bool => 'caption' === $child->localName);
         $caption = null === $caption ? '' : trim($this->content($caption));
 
-        return [$this->context->block('table', Tables::data($rows, $headings[0], '' === $caption ? null : Inline::html($caption)))];
+        return [$this->context->block('table', Tables::data($this->context, $rows, $headings[0], '' === $caption ? null : Inline::html($caption)))];
     }
 
     /**

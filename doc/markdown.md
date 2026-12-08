@@ -15,7 +15,9 @@ gives a `MarkdownDialect`, the syntax a dialect adds or reads differently: see
 [Extension points](extension-points.md#dialects-of-markdown). A source longer than its ceiling — `maxBytes`, 1 MiB by default — is refused by `InputTooLarge` before it is read: see
 [The ceiling of a source](analyser.md#the-ceiling-of-a-source). A source holding more lines than its budget —
 `maxLines`, 100,000 by default — is refused by `InputTooComplex` before its lines are built: see
-[The budget of lines of Markdown](analyser.md#the-budget-of-lines-of-markdown).
+[The budget of lines of Markdown](analyser.md#the-budget-of-lines-of-markdown). A source whose tables hold more cells
+than their budget — `maxTableCells`, 16,384 by default — is refused by `InputTooComplex` too: see
+[The budget of table cells](analyser.md#the-budget-of-table-cells).
 
 ## Blocks
 
@@ -28,7 +30,7 @@ gives a `MarkdownDialect`, the syntax a dialect adds or reads differently: see
 | `> quote` | `quote`, its blocks folded into its text |
 | ```` ``` ```` or `~~~` fence, four spaces of indentation | `code`, the first word of the fence its `language` |
 | `***`, `---`, `___` | `delimiter` |
-| A table of GitHub | `table`, `withHeadings`; the alignment of columns is not kept |
+| A table of GitHub | `table`, `withHeadings`; a row has as many cells as the header, sixty-four at most, the text of the others joined to the last; the alignment of columns is not kept |
 | `Term` then `: Definition` | `definitionList`; consecutive lists are one |
 | `[^label]: text` | a `footnote` at the end of the document, numbered by first reference |
 | `[label]: address "title"` | a reference for links and images, its title the caption of an image; no block |

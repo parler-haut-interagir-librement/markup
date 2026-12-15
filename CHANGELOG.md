@@ -6,6 +6,31 @@ All notable changes to `phil/markup` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.4.0-alpha - 2026-12-15
+
+### Added
+
+- `HtmlReader` resolves the relative addresses of a page — links, images, files, the sources, tracks and poster of a
+  player, the address of a frame — against its base, by `phil/url`: its first `<base href>`, resolved against its
+  canonical address when relative, or else its canonical address, `<link rel="canonical">`. An anchor stays one of the
+  page, an address with a scheme stays as written, and a page without a base keeps its addresses as before. The
+  package now requires `phil/url`.
+- `Loss::$suggestion`: for an unknown anchor, the closest anchor the page names — the identifier most alike, its
+  Levenshtein distance leaving a similarity of 0.7 at least, the first on a tie —, or `null`. `Context::lose()` takes
+  it.
+
+### Fixed
+
+- `HtmlReader` no longer fails on an image or a drawing at the start or the end of a heading, a caption, a summary, a
+  credit or a footnote, `<h2><svg>…</svg>x</h2>` with a store of extracted elements: the content was trimmed of NUL
+  bytes too, which cut the mark of the image in half. It is trimmed of the white space of HTML alone. Found by the
+  fuzz target `markup-html`.
+
+### Changed
+
+- Accepts `phil/ujo` 0.2, the minor version its main branch opens, as well as 0.1.2.
+- Accepts `phil/url` 0.2, the minor version its main branch opens, as well as 0.1.6.
+
 ## 0.3.2-alpha - 2026-12-08
 
 A row of a Markdown or HTML table keeps sixty-four cells, as in BBCode and the wikis, and no span of a table reaches

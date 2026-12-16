@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0b8a7edbd0f2fe0292e7168dc00255a6d5eb95e66f07603da0d6381cfaf633b6 -->
+<!-- phil-dev source-sha256=02f69069e653895025f5dc58d4b62c7db4968442617982e7c2ef0029cc31356b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/markup` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.4.1-alpha - 2026-12-16
+
+### Sécurité
+
+- Exige `symfony/html-sanitizer` en 8.2.2 : les versions de sécurité de Symfony du 2026-12-16 corrigent les avis sur les
+  versions antérieures, qui ne sont plus acceptées. Les avis corrigés : `symfony/html-sanitizer` `CVE-2026-151736`
+  (élevé), `CVE-2026-149645`, `CVE-2026-151727`, `CVE-2026-151731` et `CVE-2026-151732`.
+- Exige `phil/email-address` 0.1.1-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.4.0-alpha - 2026-12-15
 

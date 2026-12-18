@@ -1,5 +1,7 @@
 # phil/markup
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/markup/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/markup)
+
 **Markdown, BBCode, MediaWiki, DokuWiki, Creole, UJO, HTML or plain text, turned into HTML that is safe to show.**
 
 phil/markup reads a text written in Markdown, in BBCode, in the syntax of MediaWiki,
@@ -58,6 +60,7 @@ two: source, reader, UJO, renderer, HTML, purifier.
 | A ceiling on every source, `maxBytes`, refused by `InputTooLarge` before it is read | Implemented and tested |
 | A budget of lines on every Markdown source, `maxLines`, refused by `InputTooComplex` before its lines are built | Implemented and tested |
 | A budget of table cells on every source, `maxTableCells`, the empty cells added included, refused by `InputTooComplex` | Implemented and tested |
+| A budget of variables on every BBCode and wiki source, every use counted up to `maxBytes`, refused by `InputTooComplex` | Implemented and tested |
 | A ceiling on every HTML purified, `maxBytes`, refused by `InputTooLarge` before it is purified | Implemented and tested |
 | Mentions, embeds, external links, smart punctuation, in every format | Not started |
 
